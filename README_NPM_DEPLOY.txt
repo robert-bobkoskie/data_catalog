@@ -17,7 +17,7 @@ npm error   react@"^18.3.1" from the root project
 
 
 =========================
-FIX and Deply
+FIX and Deply: npm run deploy
 =========================
 
 This is a very common npm dependency conflict (`ERESOLVE`). It happens because an older library in your project (`react-vis@1.12.1`) expects an older version of React (`^16.8.3`), but your project is using **React 18.3.1**. Because npm v7+ enforces strict peer dependency checking by default, it halts the installation.
