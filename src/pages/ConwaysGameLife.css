@@ -1,135 +1,92 @@
-/* ConwaysGameLife.css */
-
 .conway-container {
-  font-family: Arial, sans-serif;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start; /* Align items to the top */
-  height: 195vh;
-  margin: 0;
-  padding-top: 80px; /* Add padding to ensure the grid doesn't overlap the button bar and header */
-  padding-bottom: 800px; /* Add padding to ensure content doesn't touch the edges */
-  background-color: #f0f0f0;
-  box-sizing: border-box; /* Ensure padding is included in the total height and width */
-}
-
-.conway-input {
-  margin: 10px;
-  padding: 5px;
-  font-size: 20px;
-  width: 120px; /* Make the input box wider */
-}
-
-.conway-pattern-select {
-  font-size: 20px; /* Default font size for the dropdown */
-}
-
-/* Specific styles for the selected option */
-.conway-pattern-select:focus {
-  font-size: 22px; /* Larger font size when the dropdown is focused */
-}
-
-.conway-pattern-select.large-epsilon {
-  font-size: 24px; /* Larger font size when "pattern-e" is selected */
-}
-
-.conway-button {
-  top: 0px;
-  margin: 5px;
-  padding: 10px 20px;
-  font-size: 16px;
-  cursor: pointer;
-  box-shadow: 0 4px #999;
-  transition: box-shadow 0.2s;
-  align-self: center;
-}
-.conway-button:active {
-  box-shadow: 0 2px #666;
-  transform: translateY(2px);
-}
-.conway-button.depressed {
-  box-shadow: 0 2px #666;
-  transform: translateY(2px);
-}
-
-.conway-stopButton {
-  width: 70px;
-  height: 70px;
-  background-color: red;
-  color: white;
-  font-size: 16px;
-  text-align: center;
-  line-height: 70px;
-  clip-path: polygon(
-    30% 0%, 70% 0%, /* top edge */
-    100% 30%, /* top right corner */
-    100% 70%, /* right edge */
-    70% 100%, /* bottom right corner */
-    30% 100%, /* bottom edge */
-    0% 70%, /* bottom left corner */
-    0% 30% /* left edge */
-  );
-  cursor: pointer;
-  box-shadow: 0 4px #999;
-  transition: box-shadow 0.2s;
-  align-self: center;
-}
-.conway-stopButton:active {
-  box-shadow: 0 2px #666;
-  transform: translateY(2px);
-}
-.conway-stopButton.depressed {
-  box-shadow: 0 2px #666;
-  transform: translateY(2px);
-}
-
-.conway-buttonContainer {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 20px;
-  position: relative;
-  top: -50px;
-  left: 0;
-  width: 100%;
-  background-color: #f0f0f0; /* Background color to match the container */
-  padding: 10px 0; /* Padding for spacing */
-  z-index: 999; /* Ensure it stays on top */
-  gap: 20px; /* Add space between elements */
-}
-
-.conway-grid {
   display: grid;
-  gap: 1px;
-  position: relative;
-  top: -60px;
-  margin-top: 20px;
-  background-color: #ccc;
-  max-width: 80vw; /* Ensure the grid does not exceed 80% of the viewport width */
-  max-height: 80vh; /* Ensure the grid does not exceed 80% of the viewport height */
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  width: 100%;
+  height: calc(100dvh - var(--header-height));
+  min-height: 0;
+  overflow: hidden;
+  color: var(--color-text-primary);
+  background: var(--color-bg-light);
+  letter-spacing: 0;
 }
+.conway-status { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 16px; padding: 8px 16px; border-bottom: 1px solid var(--color-border); }
+.conway-status h1 { margin: 0; font-size: 1.125rem; line-height: 1.3; }
+.conway-metrics { display: flex; align-items: center; gap: 20px; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+.conway-metrics strong { display: inline-block; min-width: 4ch; }
+.conway-run-state { min-width: 7ch; }
+.conway-viewport { position: relative; min-height: 0; overflow: auto; overscroll-behavior: contain; touch-action: none; outline-offset: -3px; }
+.conway-scroll-space { display: grid; place-items: center; }
+.conway-scene { display: block; flex-shrink: 0; overflow: visible; }
+.conway-living-cells { fill: orange; stroke: black; stroke-linejoin: miter; }
+.conway-cell-cursor { fill: none; stroke: #005a9e; stroke-width: 2; stroke-dasharray: 3 2; visibility: hidden; }
+.conway-viewport:focus-visible .conway-cell-cursor { visibility: visible; }
+.conway-mode-pan:focus-visible .conway-cell-cursor { visibility: hidden; }
+.conway-mode-draw, .conway-mode-erase { cursor: crosshair; }
+.conway-mode-pan { cursor: grab; }
+.conway-mode-pan:active { cursor: grabbing; }
 
-.conway-cell {
-  background-color: white;
-  border: 1px solid #ccc;
-  cursor: pointer;
-  box-sizing: border-box; /* Include padding and border in the element's total width and height */
-  transition: background-color 0.3s ease; /* Smooth transition for the hover effect */
-}
-.conway-cell:hover {
-  background-color: #e0e0e0; /* Light gray color on hover */
-}
+.conway-bottom-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 20px; padding: 10px 16px max(10px, env(safe-area-inset-bottom)); border-top: 1px solid var(--color-border); }
+.conway-toolbar { display: flex; align-items: center; flex-wrap: wrap; justify-content: center; gap: 8px 16px; }
+.conway-controls, .conway-modes { display: flex; align-items: center; gap: 6px; }
+.conway-container button { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex: 0 0 auto; padding: 0; border: 1px solid #6a7377; border-radius: 4px; background: var(--color-bg-white); color: var(--color-text-primary); cursor: pointer; touch-action: manipulation; }
+.conway-container button svg { width: 20px; height: 20px; pointer-events: none; }
+.conway-container button:hover:not(:disabled) { background: #e2e8e8; }
+.conway-container button:disabled { opacity: 0.4; cursor: default; }
+.conway-container button[aria-pressed="true"] { background: #dcecef; border: 2px solid #205f70; }
+.conway-modes { gap: 0; }
+.conway-modes button { border-radius: 0; }
+.conway-modes button:first-child { border-radius: 4px 0 0 4px; }
+.conway-modes button:last-child { border-radius: 0 4px 4px 0; }
+.conway-zoom output { min-width: 5ch; text-align: center; font-size: 0.75rem; font-variant-numeric: tabular-nums; }
+.conway-settings { display: flex; align-items: center; gap: 14px; }
+.conway-settings label { display: flex; flex-direction: column; gap: 4px; font-size: 0.75rem; }
+.conway-settings select, .conway-settings input[type="number"] { height: 32px; border: 1px solid #6a7377; border-radius: 4px; padding: 4px 6px; color: inherit; background: var(--color-bg-white); font: inherit; }
+.conway-settings select { width: 160px; }
+.conway-settings input[type="number"] { width: 76px; }
+.conway-settings input[type="range"] { width: 100px; height: 32px; margin: 0; accent-color: #b55d00; cursor: pointer; }
+.conway-errorMessage { flex-basis: 100%; color: #a32020; font-size: 0.875rem; }
 
-.conway-alive {
-  background-color: orange;
-  box-sizing: border-box; /* Ensure the border is included in the total width and height */
+@media (max-width: 1100px) {
+  .conway-bottom-bar { justify-content: center; }
 }
-
-.conway-errorMessage {
-  color: red;
-  margin-bottom: 10px;
-  margin-top: -10px; /* Reduce the margin-top to bring it closer to the input field */
-  text-align: center; /* Center the error message */
-  width: 100%; /* Ensure the message takes full width */
+@media (max-width: 768px) {
+  .conway-status { padding: 8px; }
+  .conway-metrics { gap: 10px; }
+  .conway-bottom-bar { padding: 8px 8px max(8px, env(safe-area-inset-bottom)); gap: 8px; }
+  .conway-toolbar { gap: 8px; }
+}
+@media (max-width: 600px) {
+  .conway-toolbar { width: 100%; }
+  .conway-zoom { justify-content: center; flex-basis: 100%; }
+}
+@media (max-width: 480px) {
+  .conway-status h1 { font-size: 1rem; }
+  .conway-metrics { font-size: 0.75rem; gap: 8px; }
+  .conway-metrics strong { min-width: 2ch; }
+  .conway-run-state { min-width: 6ch; }
+  .conway-toolbar { gap: 8px 6px; }
+  .conway-controls { gap: 4px; }
+  .conway-container button { width: 40px; height: 44px; }
+  .conway-settings { gap: 10px; }
+  .conway-settings select { width: 134px; }
+  .conway-settings input[type="number"] { width: 64px; }
+  .conway-settings input[type="range"] { width: 64px; }
+}
+@media (max-height: 500px) and (min-width: 600px) {
+  .conway-status { padding: 4px 8px; }
+  .conway-bottom-bar { padding: 4px 8px; gap: 6px 12px; }
+  .conway-toolbar { gap: 8px; }
+  .conway-container button { width: 34px; height: 36px; }
+  .conway-controls { gap: 4px; }
+  .conway-settings { gap: 8px; }
+  .conway-settings select { width: 128px; }
+  .conway-settings input[type="number"], .conway-settings input[type="range"] { width: 60px; }
+  .conway-settings label { gap: 2px; }
+}
+@media (forced-colors: active) {
+  .conway-container, .conway-viewport { background: Canvas; color: CanvasText; }
+  .conway-living-cells { fill: Canvas; stroke: CanvasText; }
+  .conway-cell-cursor { stroke: Highlight; }
+  .conway-container button[aria-pressed="true"] { border: 2px solid Highlight; color: Highlight; background: Canvas; }
+  .conway-errorMessage { color: CanvasText; }
 }

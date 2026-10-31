@@ -1,0 +1,97 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`ants preserves the original seed and its first 20 generations 1`] = `
+Object {
+  "generation20": "017e29bd9649a48dc7c4000452c235adae5e55b96b9728fe128e1a7f1645d9cb",
+  "initial": Object {
+    "columns": 42,
+    "digest": "637d7e8d64bf4af58020b10d2b76fe10101bd73f1e2ce451723b5e18e598fba6",
+    "living": 256,
+    "rows": 42,
+  },
+}
+`;
+
+exports[`beacon preserves the original seed and its first 20 generations 1`] = `
+Object {
+  "generation20": "8800018db3a64fff56d76b7bfb86d0375494a57b42ef7a1cbacd6b24c0dc7ea3",
+  "initial": Object {
+    "columns": 10,
+    "digest": "8800018db3a64fff56d76b7bfb86d0375494a57b42ef7a1cbacd6b24c0dc7ea3",
+    "living": 8,
+    "rows": 10,
+  },
+}
+`;
+
+exports[`face preserves the original seed and its first 20 generations 1`] = `
+Object {
+  "generation20": "1e8bd22f2d8960e2179c8df2632b0dbdb10960973115b91d21b2655acf18ae44",
+  "initial": Object {
+    "columns": 20,
+    "digest": "668d363a15a282b16464cc88ad607f70b6a73c3385b2cd05f31935938b04a446",
+    "living": 28,
+    "rows": 20,
+  },
+}
+`;
+
+exports[`gosper preserves the original seed and its first 20 generations 1`] = `
+Object {
+  "generation20": "c20578c4482eedc07873a4eceaaf4868732c43ad22c7a81eb7e25c3320df4dc9",
+  "initial": Object {
+    "columns": 40,
+    "digest": "a367f9a5623f24cb9f6056d52c8a0b4ff6e4ad229bbf9d3f9f76aea4a99c13c6",
+    "living": 36,
+    "rows": 40,
+  },
+}
+`;
+
+exports[`nova preserves the original seed and its first 20 generations 1`] = `
+Object {
+  "generation20": "e46da484ce1eaddd0164ba7b540b2c4f91ab92b208e27e2c2a4f1014f55f4097",
+  "initial": Object {
+    "columns": 40,
+    "digest": "89fbaa7a9e96ac0328ea41057e8a4e213bf66b85eddc0d9070882b87038a1c45",
+    "living": 7,
+    "rows": 40,
+  },
+}
+`;
+
+exports[`pattern-e preserves the original seed and its first 20 generations 1`] = `
+Object {
+  "generation20": "fbbc5781396fc5ed5c74b6e648deb250b493f7d9cfc9bebdf7bc5119ae6e851a",
+  "initial": Object {
+    "columns": 15,
+    "digest": "fbbc5781396fc5ed5c74b6e648deb250b493f7d9cfc9bebdf7bc5119ae6e851a",
+    "living": 42,
+    "rows": 15,
+  },
+}
+`;
+
+exports[`penta-decathlon preserves the original seed and its first 20 generations 1`] = `
+Object {
+  "generation20": "97e488756a4902743919c0defb0cfd42fcf3c37af009638d99d0664a88254bca",
+  "initial": Object {
+    "columns": 20,
+    "digest": "0001b74c12b408b278e8a82775d707be9bcc7d8664e05c9b8897c6e01a04626e",
+    "living": 12,
+    "rows": 20,
+  },
+}
+`;
+
+exports[`pulsar preserves the original seed and its first 20 generations 1`] = `
+Object {
+  "generation20": "16c4cd5b58d4b2e3c54591c6be13f3c87295b951aea77be5eab07deed9d7a444",
+  "initial": Object {
+    "columns": 20,
+    "digest": "35c47f00677d36f403a8d385cd9f3201ced0e9d32f1a43e1718a53a4a8b89ec1",
+    "living": 48,
+    "rows": 20,
+  },
+}
+`;

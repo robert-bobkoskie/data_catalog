@@ -1,20 +1,24 @@
 /* src/components/Header.css */
 
 .header {
-  background-color: #282c34;
-  padding: 10px;
+  background-color: var(--color-bg-dark);
+  padding: var(--space-sm) var(--space-md);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  box-sizing: border-box; /* Include padding and border in the element's total width and height */
-  width: 100%; /* Ensure the header takes up the full width of the page */
+  width: 100%;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  flex-wrap: wrap;
 }
 
 .logo {
-  height: 50px;
+  height: 45px;
   cursor: pointer;
-  transition: opacity 0.3s ease;
-  margin-right: 20px; /* Add margin to create space between the logo and the nav items */
+  transition: opacity var(--transition-normal);
+  margin-right: var(--space-md);
+  flex-shrink: 0;
 }
 
 .logo:hover {
@@ -28,7 +32,7 @@
 }
 
 .nav-left {
-  margin-left: 20px;
+  margin-left: var(--space-md);
 }
 
 .nav-right {
@@ -38,21 +42,25 @@
 nav ul {
   list-style: none;
   display: flex;
+  align-items: center;
   margin: 0;
   padding: 0;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
 }
 
 nav ul li {
-  display: inline;
-  margin: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  margin: 0 var(--space-sm);
   position: relative;
 }
 
 nav ul li a {
-  /* color: black; */
-  color: yellow;
+  color: var(--color-accent);
   text-decoration: none;
-  font-size: 1.6em; /* Header text font size */
+  font-size: clamp(1rem, 2vw, 1.6em);
+  padding: var(--space-xs) var(--space-sm);
 }
 
 nav ul li a:hover {
@@ -63,38 +71,36 @@ nav ul li .ladder-display {
   position: absolute;
   top: 100%;
   left: 0;
-  background-color: #282c34;
-  color: black;
-  border: 1px solid #ccc;
-  padding: 1px;
+  background-color: var(--color-bg-dark);
+  border: 1px solid var(--color-border);
+  padding: var(--space-xs);
   display: flex;
   flex-direction: column;
   text-align: left;
-  z-index: 1000;
-  min-width: 250px;
+  z-index: 1001;
+  min-width: 200px;
+  border-radius: var(--border-radius);
 }
 
 nav ul li .ladder-display .dropdown-item {
-  padding: 5px 5px;
-  color: yellow;
+  padding: var(--space-xs) var(--space-sm);
+  color: var(--color-accent);
   text-decoration: none;
-  font-size: 1.2em;
+  font-size: clamp(0.9rem, 1.5vw, 1.2em);
   white-space: nowrap;
-  transition: all 0.3s ease;
+  transition: all var(--transition-normal);
 }
 
 nav ul li .ladder-display .dropdown-item:hover {
-  background-color: #f0f0f0;
-  color: #000;
-  font-size: 1.4em;
+  background-color: var(--color-bg-light);
+  color: var(--color-text-primary);
 }
 
 .donut {
-  height: 55px;
-  top: 0;
+  height: 45px;
   cursor: pointer;
-  margin-right: 10px;
-  transition: opacity 0.3s ease;
+  margin-right: var(--space-sm);
+  transition: opacity var(--transition-normal);
 }
 
 .donut:hover {
@@ -102,19 +108,65 @@ nav ul li .ladder-display .dropdown-item:hover {
 }
 
 .greek {
-  position: relative;
-  top: 0;
-  font-size: 3.3em;
-  /* color: black; */
-  color: yellow;
-  margin-right: 10px;
+  font-size: clamp(1.8em, 4vw, 3.3em);
+  color: var(--color-accent);
+  margin-right: var(--space-sm);
   cursor: pointer;
+  transition: opacity var(--transition-normal);
 }
 
 .greek:hover {
   opacity: 0.5;
 }
 
-nav ul li .ladder-display div {
-  padding: 5px 0;
+/* Tablet and below */
+@media (max-width: 768px) {
+  .header {
+    padding: var(--space-xs) var(--space-sm);
+  }
+
+  .logo {
+    height: 35px;
+    margin-right: var(--space-sm);
+  }
+
+  .nav-left {
+    margin-left: var(--space-xs);
+  }
+
+  nav ul li {
+    margin: 0 var(--space-xs);
+  }
+
+  .donut {
+    height: 35px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+  .header {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-xs);
+  }
+
+  .nav-left,
+  .nav-right {
+    margin-left: 0;
+    justify-content: center;
+    width: 100%;
+  }
+
+  nav ul {
+    justify-content: center;
+  }
+
+  .greek {
+    font-size: 2em;
+  }
+
+  .donut {
+    height: 30px;
+  }
 }

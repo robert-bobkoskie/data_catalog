@@ -1,88 +1,82 @@
 /* AboutPage.css */
 
-body, html {
-  height: 100%;
-  margin: 0;
-  padding: 0;
-  overflow: hidden; /* Prevent scrolling on the body */
-}
-
 .about-header {
   width: 100%;
-  padding: 1rem;
-  background-color: white; /* Ensure header background color is white */
-  cursor: default; /* Standard cursor for the header */
-  z-index: 100; /* Ensure the header is on top */
-  position: relative; /* Ensure it affects the stacking context */
+  padding: var(--space-md);
+  background-color: var(--color-bg-white);
+  position: relative;
+  z-index: 100;
 }
 
 .about-page {
   display: flex;
-  flex-direction: column; /* Changed to column for vertical alignment */
-  align-items: flex-start; /* Align items to the top */
-  height: 100vh; /* Ensure the container takes the full height of the viewport */
-  box-sizing: border-box; /* Include padding in the height calculation */
-  padding-bottom: 100px; /* Add padding at the bottom for extra space */
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: calc(100vh - var(--header-height));
+  padding: var(--space-lg);
+  padding-bottom: var(--space-2xl);
+  overflow: auto;
 }
 
 .about-main-div {
   display: flex;
-  flex-direction: row; /* Changed to row for horizontal alignment */
-  margin-left: 100px; /* Add 20px margin on the left */
-  margin-right: 20px; /* Space between main div and text boxes */
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: var(--space-xl);
+  margin: 0 auto;
+  padding: 0 var(--space-md);
+  max-width: 100%;
 }
 
 .about-side-text-boxes {
   display: flex;
   flex-direction: column;
-  margin-left: 200px; /* Move text boxes to the right by 200px */
+  gap: var(--space-sm);
 }
 
 .about-text-box {
-  font-size: 26px;
+  font-size: clamp(1rem, 2.5vw, 1.6rem);
   background-color: blue;
-  color: yellow;
+  color: var(--color-accent);
   border: 2px solid black;
-  padding: 10px;
-  margin-bottom: 10px;
-  width: 420px; /* Adjust width as needed */
-  box-sizing: border-box;
-  opacity: 0; /* Initially hidden */
-  transition: opacity 1s ease-in-out; /* Smooth transition */
+  padding: var(--space-sm);
+  max-width: 420px;
+  width: 100%;
+  opacity: 0;
+  transition: opacity 1s ease-in-out;
 }
 
 .about-text-box-visible {
-  opacity: 1; /* Show the text box */
+  opacity: 1;
 }
 
 .about-text-box-always-visible {
-  opacity: 1; /* Always visible */
+  opacity: 1;
 }
 
 .about-diagram {
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-top: 50px; /* Adjust this to create space below "About" text */
-  position: relative; /* Necessary for positioning the http-request-box and query-box */
+  margin-top: var(--space-xl);
+  position: relative;
 }
 
 .about-pc-logo img,
 .about-box-content img {
-  width: 100px; /* Adjust the size as needed */
+  width: clamp(60px, 10vw, 100px);
   height: auto;
-  margin: 10px;
+  margin: var(--space-sm);
 }
 
-/* Change cursor to pointer (finger) on hover */
 .about-pc-logo {
   cursor: pointer;
 }
 
 .about-pipe img {
   width: 50px;
-  height: 80px; /* Adjust the height as needed */
-  margin: 10px 0;
+  height: 80px;
+  margin: var(--space-sm) 0;
 }
 
 .about-box {
@@ -90,12 +84,11 @@ body, html {
   justify-content: center;
   align-items: center;
   border: 2px solid black;
-  padding: 10px;
-  margin: 10px 0;
-  position: relative; /* Necessary for positioning labels */
-  box-sizing: border-box; /* Include padding in the box's dimensions */
-  width: 350px; /* Adjust width as needed */
-  height: 175px; /* Adjust height as needed */
+  padding: var(--space-sm);
+  margin: var(--space-sm) 0;
+  position: relative;
+  width: min(350px, 90vw);
+  min-height: 150px;
 }
 
 .about-box-content {
@@ -104,75 +97,106 @@ body, html {
   align-items: center;
 }
 
-/* Additional CSS for horizontal orientation */
 .about-box-content-horizontal {
   flex-direction: row;
-  justify-content: space-between; /* Distribute items with space between them */
-  width: 100%; /* Ensure the container takes the full width of the box */
-  padding: 0 10px; /* Add padding to the left and right */
+  justify-content: space-between;
+  width: 100%;
+  padding: 0 var(--space-sm);
 }
 
-/* New CSS for the HTTP Request box */
 .about-http-request-box {
   z-index: 1;
   background-color: blue;
-  color: yellow;
+  color: var(--color-accent);
   position: absolute;
-  top: 85px; /* Start below the PC logo */
+  top: 85px;
   left: -15%;
-  transform: translateX(0%);
   border: 2px solid black;
-  padding: 10px;
+  padding: var(--space-sm);
   display: flex;
   flex-direction: column;
   align-items: center;
   width: fit-content;
-  box-sizing: border-box;
-  transition: transform 1s ease-in-out; /* Smooth transition */
+  transition: transform 1s ease-in-out;
 }
 
 .about-http-request-text {
-  font-size: 20px;
+  font-size: clamp(0.9rem, 2vw, 1.25rem);
   font-weight: bold;
 }
 
-/* New CSS for the Query box */
 .about-query-box {
   z-index: 1;
   background-color: blue;
-  color: yellow;
+  color: var(--color-accent);
   position: absolute;
-  top: 315px; /* Align with the top of the HTTP Request box */
-  left: calc(100% - 100px); /* Adjust to the right of the HTTP Request box with a gap */
-  transform: translateX(0%);
+  top: 315px;
+  left: calc(100% - 100px);
   border: 2px solid black;
-  padding: 10px;
+  padding: var(--space-sm);
   display: flex;
   flex-direction: column;
   align-items: center;
   width: fit-content;
-  box-sizing: border-box;
-  transition: transform 1s ease-in-out; /* Smooth transition */
+  transition: transform 1s ease-in-out;
 }
 
 .about-query-text {
-  font-size: 20px;
+  font-size: clamp(0.9rem, 2vw, 1.25rem);
   font-weight: bold;
 }
 
-/* New CSS for box labels */
 .about-box-label-left {
   position: absolute;
-  top: 10px; /* Adjust as needed */
-  left: 10px; /* Adjust as needed */
-  font-size: 22px;
+  top: var(--space-sm);
+  left: var(--space-sm);
+  font-size: clamp(1rem, 2vw, 1.4rem);
   font-weight: bold;
 }
 
 .about-box-label-right {
   position: absolute;
-  top: 10px; /* Adjust as needed */
-  right: 10px; /* Adjust as needed */
-  font-size: 22px;
+  top: var(--space-sm);
+  right: var(--space-sm);
+  font-size: clamp(1rem, 2vw, 1.4rem);
   font-weight: bold;
+}
+
+@media (max-width: 768px) {
+  .about-main-div {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .about-side-text-boxes {
+    margin-left: 0;
+    align-items: center;
+  }
+
+  .about-text-box {
+    max-width: 100%;
+  }
+
+  .about-http-request-box,
+  .about-query-box {
+    position: relative;
+    top: 0;
+    left: 0;
+    margin-top: var(--space-sm);
+  }
+}
+
+@media (max-width: 480px) {
+  .about-page {
+    padding: var(--space-sm);
+  }
+
+  .about-box {
+    width: 100%;
+    min-height: 120px;
+  }
+
+  .about-pipe img {
+    height: 50px;
+  }
 }

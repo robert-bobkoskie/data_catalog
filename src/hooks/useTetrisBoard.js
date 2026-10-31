@@ -10,10 +10,25 @@ export function getEmptyBoard(height = BOARD_HEIGHT) {
     .map(() => Array(BOARD_WIDTH).fill(EmptyCell.Empty));
 }
 
+export function clearLines(board) {
+  const clearedRows = [];
+  const remaining = board.filter((row, index) => {
+    if (row.every(cell => cell !== EmptyCell.Empty)) {
+      clearedRows.push(index);
+      return false;
+    }
+    return true;
+  });
+  return {
+    board: [...getEmptyBoard(clearedRows.length), ...remaining.map(row => [...row])],
+    clearedRows,
+    linesCleared: clearedRows.length,
+  };
+}
+
 export function hasCollisions(board, currentShape, row, column) {
   let hasCollision = false;
   currentShape
-    .filter((shapeRow) => shapeRow.some((isSet) => isSet))
     .forEach((shapeRow, rowIndex) => {
       shapeRow.forEach((isSet, colIndex) => {
         if (
@@ -21,7 +36,7 @@ export function hasCollisions(board, currentShape, row, column) {
           (row + rowIndex >= board.length ||
             column + colIndex >= board[0].length ||
             column + colIndex < 0 ||
-            board[row + rowIndex][column + colIndex] !== EmptyCell.Empty)
+            (row + rowIndex >= 0 && board[row + rowIndex][column + colIndex] !== EmptyCell.Empty))
         ) {
           hasCollision = true;
         }

@@ -1,220 +1,104 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Block, BlockShape, BoardShape, EmptyCell, SHAPES } from '../assets/types';
-import { useInterval } from './useInterval';
-import {
-  useTetrisBoard,
-  hasCollisions,
-  BOARD_HEIGHT,
-  getEmptyBoard,
-  getRandomBlock,
-} from './useTetrisBoard';
+import { useEffect, useRef, useState } from 'react';
+import { advanceTetris, createTetrisGame, tetrisAction } from './tetrisEngine';
 
-const TickSpeed = {
-  Normal: 800,
-  Sliding: 100,
-  Fast: 50,
+const keyActions = {
+  ArrowLeft: 'left', ArrowRight: 'right', ArrowDown: 'softDrop', ArrowUp: 'rotate',
+  z: 'counterRotate', x: 'rotate', c: 'hold', Enter: 'hardDrop', ' ': 'pause',
 };
+const repeatable = new Set(['left', 'right', 'softDrop']);
 
 export function useTetris() {
-  const [score, setScore] = useState(0);
-  const [upcomingBlocks, setUpcomingBlocks] = useState([]);
-  const [isCommitting, setIsCommitting] = useState(false);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [tickSpeed, setTickSpeed] = useState(null);
+  const [game, setGame] = useState(createTetrisGame);
+  const gameRef = useRef(game);
+  const heldRef = useRef(new Map());
 
-  const [
-    { board, droppingRow, droppingColumn, droppingBlock, droppingShape },
-    dispatchBoardState,
-  ] = useTetrisBoard();
+  const sendAction = action => {
+    if (action === 'start' || action === 'pause') heldRef.current.clear();
+    const next = tetrisAction(gameRef.current, action);
+    gameRef.current = next;
+    setGame(next);
+  };
 
-  const startGame = useCallback(() => {
-    const startingBlocks = [
-      getRandomBlock(),
-      getRandomBlock(),
-      getRandomBlock(),
-    ];
-    setScore(0);
-    setUpcomingBlocks(startingBlocks);
-    setIsCommitting(false);
-    setIsPlaying(true);
-    setTickSpeed(TickSpeed.Normal);
-    dispatchBoardState({ type: 'start' });
-  }, [dispatchBoardState]);
+  const pressControl = (action, source) => {
+    if (heldRef.current.has(source)) return;
+    if (!gameRef.current.started || gameRef.current.over || gameRef.current.paused) return;
+    sendAction(action);
+    if (repeatable.has(action)) heldRef.current.set(source, { action, next: performance.now() + (action === 'softDrop' ? 45 : 160) });
+  };
 
-  const commitPosition = useCallback(() => {
-    if (!hasCollisions(board, droppingShape, droppingRow + 1, droppingColumn)) {
-      setIsCommitting(false);
-      setTickSpeed(TickSpeed.Normal);
-      return;
-    }
-
-    const newBoard = structuredClone(board);
-    addShapeToBoard(newBoard, droppingBlock, droppingShape, droppingRow, droppingColumn);
-
-    const cellsAdded = droppingShape.flat().filter(cell => cell).length;
-
-    const newUpcomingBlocks = structuredClone(upcomingBlocks);
-    // const newBlock = newUpcomingBlocks.pop();    // Remove from the end
-    // newUpcomingBlocks.unshift(getRandomBlock()); // Add to the start
-	const newBlock = newUpcomingBlocks.shift();     // Remove from the start
-    newUpcomingBlocks.push(getRandomBlock());       // Add to the end
-
-    if (hasCollisions(board, SHAPES[newBlock].shape, 0, 3)) {
-      setIsPlaying(false);
-      setTickSpeed(null);
-    } else {
-      setTickSpeed(TickSpeed.Normal);
-    }
-    setUpcomingBlocks(newUpcomingBlocks);
-    setScore((prevScore) => prevScore + cellsAdded);
-    dispatchBoardState({
-      type: 'commit',
-      newBoard: [...getEmptyBoard(BOARD_HEIGHT - newBoard.length), ...newBoard],
-      newBlock,
-    });
-    setIsCommitting(false);
-  }, [board, dispatchBoardState, droppingBlock, droppingColumn, droppingRow, droppingShape, upcomingBlocks]);
-
-  const gameTick = useCallback(() => {
-    if (isCommitting) {
-      commitPosition();
-    } else if (
-      hasCollisions(board, droppingShape, droppingRow + 1, droppingColumn)
-    ) {
-      setTickSpeed(TickSpeed.Sliding);
-      setIsCommitting(true);
-    } else {
-      dispatchBoardState({ type: 'drop' });
-    }
-  }, [board, commitPosition, dispatchBoardState, droppingColumn, droppingRow, droppingShape, isCommitting]);
-
-  useInterval(() => {
-    if (!isPlaying) {
-      return;
-    }
-    gameTick();
-  }, tickSpeed);
+  const releaseControl = source => { heldRef.current.delete(source); };
 
   useEffect(() => {
-    if (!isPlaying) {
-      return;
-    }
-
-    let isPressingLeft = false;
-    let isPressingRight = false;
-    let moveIntervalID;
-
-    const updateMovementInterval = () => {
-      clearInterval(moveIntervalID);
-      dispatchBoardState({
-        type: 'move',
-        isPressingLeft,
-        isPressingRight,
-      });
-      moveIntervalID = setInterval(() => {
-        dispatchBoardState({
-          type: 'move',
-          isPressingLeft,
-          isPressingRight,
-        });
-      }, 300);
+    const dispatch = action => {
+      const next = tetrisAction(gameRef.current, action);
+      gameRef.current = next;
+      setGame(next);
     };
-
-    const handleKeyDown = (event) => {
-      if (event.repeat) {
+    const keyDown = event => {
+      if (event.target instanceof Element && event.target.closest('input, select, textarea, button, a, [contenteditable="true"]')) return;
+      const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+      const action = keyActions[key];
+      if (!action) return;
+      event.preventDefault();
+      if (event.repeat) return;
+      if (action === 'pause') {
+        heldRef.current.clear();
+        dispatch(action);
         return;
       }
-
-      if (event.key === 'ArrowDown') {
-        setTickSpeed(TickSpeed.Fast);
-      }
-
-      if (event.key === 'ArrowUp') {
-        dispatchBoardState({
-          type: 'move',
-          isRotating: true,
-        });
-      }
-
-      if (event.key === 'ArrowLeft') {
-        isPressingLeft = true;
-        updateMovementInterval();
-      }
-
-      if (event.key === 'ArrowRight') {
-        isPressingRight = true;
-        updateMovementInterval();
-      }
+      const current = gameRef.current;
+      if (!current.started || current.over || current.paused) return;
+      dispatch(action);
+      if (repeatable.has(action)) heldRef.current.set(key, { action, next: performance.now() + (action === 'softDrop' ? 45 : 160) });
     };
-
-    const handleKeyUp = (event) => {
-      if (event.key === 'ArrowDown') {
-        setTickSpeed(TickSpeed.Normal);
-      }
-
-      if (event.key === 'ArrowLeft') {
-        isPressingLeft = false;
-        updateMovementInterval();
-      }
-
-      if (event.key === 'ArrowRight') {
-        isPressingRight = false;
-        updateMovementInterval();
-      }
+    const keyUp = event => {
+      const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+      heldRef.current.delete(key);
     };
-
-    document.addEventListener('keydown', handleKeyDown);
-    document.addEventListener('keyup', handleKeyUp);
+    const autoPause = () => {
+      heldRef.current.clear();
+      const current = gameRef.current;
+      if (current.started && !current.over && !current.paused) dispatch('pause');
+    };
+    const visibilityChanged = () => { if (document.hidden) autoPause(); };
+    window.addEventListener('keydown', keyDown);
+    window.addEventListener('keyup', keyUp);
+    window.addEventListener('blur', autoPause);
+    document.addEventListener('visibilitychange', visibilityChanged);
     return () => {
-      document.removeEventListener('keydown', handleKeyDown);
-      document.removeEventListener('keyup', handleKeyUp);
-      clearInterval(moveIntervalID);
-      setTickSpeed(TickSpeed.Normal);
+      window.removeEventListener('keydown', keyDown);
+      window.removeEventListener('keyup', keyUp);
+      window.removeEventListener('blur', autoPause);
+      document.removeEventListener('visibilitychange', visibilityChanged);
     };
-  }, [dispatchBoardState, isPlaying]);
+  }, []);
 
-  const renderedBoard = structuredClone(board);
-  if (isPlaying) {
-    addShapeToBoard(
-      renderedBoard,
-      droppingBlock,
-      droppingShape,
-      droppingRow,
-      droppingColumn
-    );
-  }
-
-  return {
-    board: renderedBoard,
-    startGame,
-    isPlaying,
-    score,
-    upcomingBlocks,
-    dispatchBoardState,
-    setTickSpeed,
-    TickSpeed,
-  };
-}
-
-function getPoints(cellsAdded) {
-  return cellsAdded;
-}
-
-function addShapeToBoard(
-  board,
-  droppingBlock,
-  droppingShape,
-  droppingRow,
-  droppingColumn
-) {
-  droppingShape
-    .filter((row) => row.some((isSet) => isSet))
-    .forEach((row, rowIndex) => {
-      row.forEach((isSet, colIndex) => {
-        if (isSet) {
-          board[droppingRow + rowIndex][droppingColumn + colIndex] =
-            droppingBlock;
+  useEffect(() => {
+    let frame;
+    let previousTime;
+    const animate = time => {
+      const delta = previousTime === undefined ? 0 : time - previousTime;
+      previousTime = time;
+      let next = gameRef.current;
+      if (next.started && !next.over && !next.paused) {
+        const held = [...heldRef.current.values()];
+        const horizontal = held.filter(control => control.action !== 'softDrop').pop();
+        for (const control of held) {
+          if (control.action !== 'softDrop' && control !== horizontal) continue;
+          if (time >= control.next) {
+            next = tetrisAction(next, control.action);
+            control.next = time + (control.action === 'softDrop' ? 45 : 55);
+          }
         }
-      });
-    });
+        next = advanceTetris(next, delta);
+        gameRef.current = next;
+        setGame(next);
+      }
+      frame = requestAnimationFrame(animate);
+    };
+    frame = requestAnimationFrame(animate);
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
+  return { game, sendAction, pressControl, releaseControl };
 }

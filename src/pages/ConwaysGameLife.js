@@ -1,10 +1,12 @@
 /* ConwaysGameLife.js */
 
 import React, { useState, useEffect, useRef } from 'react';
+import { Eraser, Hand, Maximize, Pause, Pencil, Play, RotateCcw, StepForward, Trash2, ZoomIn, ZoomOut } from 'lucide-react';
+import { advanceGrid, countLiving, paintStroke } from './conwayEngine';
 import './ConwaysGameLife.css';
 
 // Utility functions to create the grid and patterns
-const createEmptyGrid = (rows, cols) => {
+export const createEmptyGrid = (rows, cols) => {
   return Array.from({ length: rows }, () => Array(cols).fill(false));
 };
 
@@ -147,223 +149,291 @@ const createPatternE = () => {
   return newGrid;
 };
 
+export const PATTERNS = {
+  'pattern-e': { label: '\u03b5', create: createPatternE },
+  beacon: { label: 'Beacon', create: createBeacon },
+  pulsar: { label: 'Pulsar', create: createPulsar },
+  face: { label: 'Face', create: createStar },
+  'penta-decathlon': { label: 'Penta-decathlon', create: createPentaDecathlon },
+  nova: { label: 'Nova', create: createNova },
+  gosper: { label: 'Gosper Glider Gun', create: createGosper },
+  ants: { label: 'Ants', create: createAnts },
+};
+
 const ConwaysGameLife = () => {
-  const [rows, setRows] = useState(15);
-  const [cols, setCols] = useState(15);
-  const [grid, setGrid] = useState(createPatternE);
+  const [simulation, setSimulation] = useState(() => ({ grid: createPatternE(), generation: 0 }));
+  const simulationRef = useRef(simulation);
+  const initialRef = useRef(simulation.grid);
   const [running, setRunning] = useState(false);
   const [error, setError] = useState('');
-  const runningRef = useRef(running);
-  runningRef.current = running;
+  const [speed, setSpeed] = useState(400);
+  const [pattern, setPattern] = useState('pattern-e');
+  const [sizeInput, setSizeInput] = useState('15');
+  const [mode, setMode] = useState('draw');
+  const [zoom, setZoom] = useState(1);
+  const [viewport, setViewport] = useState({ width: 600, height: 500 });
+  const [cursor, setCursor] = useState({ row: 0, column: 0 });
+  const pageRef = useRef(null);
+  const viewportRef = useRef(null);
+  const svgRef = useRef(null);
+  const gestureRef = useRef(null);
+  const grid = simulation.grid;
+  const rows = grid.length;
+  const cols = grid[0].length;
+  const fitCellSize = Math.max(0.5, Math.min((viewport.width - 16) / cols, (viewport.height - 16) / rows));
+  const cellSize = fitCellSize * zoom;
+  const borderSize = Math.max(cellSize * 0.1, 1);
+  const boardWidth = cols * cellSize;
+  const boardHeight = rows * cellSize;
+  const living = countLiving(grid);
 
-  const handleCellClick = (row, col) => {
-    const newGrid = grid.map((rowArr, rowIndex) =>
-      rowArr.map((cell, colIndex) => {
-        if (rowIndex === row && colIndex === col) {
-          return !cell;
-        }
-        return cell;
-      })
-    );
-    setGrid(newGrid);
+  const publish = next => {
+    simulationRef.current = next;
+    setSimulation(next);
   };
 
-  const handleMouseDown = (row, col) => {
-    document.oncontextmenu = () => false;
-    handleCellClick(row, col);
+  const fitView = () => {
+    setZoom(1);
+    viewportRef.current.scrollTo(0, 0);
   };
 
-  const handleMouseEnter = (row, col) => {
-    if (document.oncontextmenu) {
-      handleCellClick(row, col);
-    }
+  const loadGrid = (next, name) => {
+    setRunning(false);
+    gestureRef.current = null;
+    initialRef.current = next;
+    publish({ grid: next, generation: 0 });
+    setPattern(name);
+    setSizeInput(String(next.length));
+    setError('');
+    setCursor({ row: 0, column: 0 });
+    fitView();
   };
 
-  const handleMouseUp = () => {
-    document.oncontextmenu = null;
+  const step = () => {
+    setRunning(false);
+    const current = simulationRef.current;
+    publish({ grid: advanceGrid(current.grid), generation: current.generation + 1 });
+  };
+
+  const reset = () => {
+    setRunning(false);
+    gestureRef.current = null;
+    publish({ grid: initialRef.current, generation: 0 });
+  };
+
+  const clear = () => {
+    setRunning(false);
+    gestureRef.current = null;
+    publish({ grid: createEmptyGrid(rows, cols), generation: 0 });
   };
 
   useEffect(() => {
-    if (!running) {
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    viewportRef.current.focus({ preventScroll: true });
+    const fitPage = () => {
+      const top = pageRef.current.getBoundingClientRect().top;
+      pageRef.current.style.height = `${Math.max(0, window.innerHeight - top)}px`;
+    };
+    const measureViewport = () => {
+      const element = viewportRef.current;
+      setViewport({ width: element.clientWidth, height: element.clientHeight });
+    };
+    fitPage();
+    const headerObserver = new ResizeObserver(fitPage);
+    const header = document.querySelector('.header');
+    if (header) headerObserver.observe(header);
+    const viewportObserver = new ResizeObserver(measureViewport);
+    viewportObserver.observe(viewportRef.current);
+    window.addEventListener('resize', fitPage);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      headerObserver.disconnect();
+      viewportObserver.disconnect();
+      window.removeEventListener('resize', fitPage);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!running) return;
+    const interval = setInterval(() => {
+      const current = simulationRef.current;
+      const next = { grid: advanceGrid(current.grid), generation: current.generation + 1 };
+      simulationRef.current = next;
+      setSimulation(next);
+    }, 550 - speed);
+    return () => clearInterval(interval);
+  }, [running, speed]);
+
+  useEffect(() => {
+    const pause = () => { setRunning(false); gestureRef.current = null; };
+    const toggleWithSpace = event => {
+      if (event.key !== ' ' || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.isComposing) return;
+      if (event.target.closest('input, textarea, select, button, a, [contenteditable="true"]')) return;
+      event.preventDefault();
+      if (!event.repeat) setRunning(current => !current);
+    };
+    const visibilityChanged = () => { if (document.hidden) pause(); };
+    window.addEventListener('blur', pause);
+    window.addEventListener('keydown', toggleWithSpace);
+    document.addEventListener('visibilitychange', visibilityChanged);
+    return () => {
+      window.removeEventListener('blur', pause);
+      window.removeEventListener('keydown', toggleWithSpace);
+      document.removeEventListener('visibilitychange', visibilityChanged);
+    };
+  }, []);
+
+  const commitSize = () => {
+    const size = Number(sizeInput);
+    if (!Number.isInteger(size) || size < 1 || size > 199) {
+      setError('Grid size must be a whole number from 1 to 199.');
       return;
     }
-    const interval = setInterval(() => {
-      setGrid((g) => {
-        return g.map((rowArr, rowIndex) =>
-          rowArr.map((cell, colIndex) => {
-            const neighbors = [
-              [-1, -1], [-1, 0], [-1, 1],
-              [0, -1], [0, 1],
-              [1, -1], [1, 0], [1, 1]
-            ];
-            let liveNeighbors = 0;
-            neighbors.forEach(([x, y]) => {
-              const newRow = rowIndex + x;
-              const newCol = colIndex + y;
-              if (newRow >= 0 && newRow < rows && newCol >= 0 && newCol < cols) {
-                liveNeighbors += g[newRow][newCol] ? 1 : 0;
-              }
-            });
-            if (cell && (liveNeighbors < 2 || liveNeighbors > 3)) {
-              return false;
-            }
-            if (!cell && liveNeighbors === 3) {
-              return true;
-            }
-            return cell;
-          })
-        );
-      });
-    }, 100);
-    return () => clearInterval(interval);
-  }, [running, rows, cols]);
-
-  const handleSizeChange = (e) => {
-    const size = parseInt(e.target.value, 10);
-    if (size > 199) {
-      setError('Please enter a number between 1 and 199.');
-    } else if (size > 0) {
-      setError('');
-      setRows(size);
-      setCols(size);
-      setGrid(createEmptyGrid(size, size));
-    }
+    setError('');
+    if (size !== rows) loadGrid(createEmptyGrid(size, size), 'custom');
   };
 
-  const handleClearGrid = () => {
-    setGrid(createEmptyGrid(rows, cols));
+  const changeZoom = factor => {
+    const element = viewportRef.current;
+    const centerX = (element.scrollLeft + element.clientWidth / 2) / element.scrollWidth;
+    const centerY = (element.scrollTop + element.clientHeight / 2) / element.scrollHeight;
+    setZoom(current => Math.max(1, Math.min(32, current * factor)));
+    requestAnimationFrame(() => {
+      element.scrollLeft = centerX * element.scrollWidth - element.clientWidth / 2;
+      element.scrollTop = centerY * element.scrollHeight - element.clientHeight / 2;
+    });
   };
 
-  const handlePatternChange = (e) => {
-    const pattern = e.target.value;
-    let newGrid;
-    
-    // Add class to select element based on selected option
-    if (pattern === 'pattern-e') {
-      e.target.classList.add('conway-large-epsilon');
-    } else {
-      e.target.classList.remove('conway-large-epsilon');
-    }
-
-    switch (pattern) {
-      case 'beacon':
-        setRows(10);
-        setCols(10);
-        newGrid = createBeacon();
-        break;
-      case 'pulsar':
-        setRows(20);
-        setCols(20);
-        newGrid = createPulsar();
-        break;
-      case 'gosper':
-        setRows(40);
-        setCols(40);
-        newGrid = createGosper();
-        break;
-      case 'penta-decathlon':
-        setRows(20);
-        setCols(20);
-        newGrid = createPentaDecathlon();
-        break;
-      case 'nova':
-        setRows(40);
-        setCols(40);
-        newGrid = createNova();
-        break;
-      case 'face':
-        setRows(20);
-        setCols(20);
-        newGrid = createStar();
-        break;
-      case 'pattern-e':
-        setRows(15);
-        setCols(15);
-        newGrid = createPatternE();
-        break;
-      case 'ants':
-        setRows(42);
-        setCols(42);
-        newGrid = createAnts();
-        break;
-      default:
-        newGrid = createEmptyGrid(rows, cols);
-    }
-
-    setGrid(newGrid);
+  const cellAt = event => {
+    const rect = svgRef.current.getBoundingClientRect();
+    const column = Math.floor((event.clientX - rect.left) / rect.width * cols);
+    const row = Math.floor((event.clientY - rect.top) / rect.height * rows);
+    return row >= 0 && row < rows && column >= 0 && column < cols ? { row, column } : null;
   };
 
-  const cellSize = Math.min(
-    (window.innerWidth * 0.8) / cols,
-    (window.innerHeight * 0.8) / rows
-  );
+  const strokeValue = cell => mode !== 'erase' && !simulationRef.current.grid[cell.row][cell.column];
 
-  const borderSize = Math.max(cellSize * 0.1, 1);
+  const paint = (start, end, alive) => {
+    if (!end) return;
+    const current = simulationRef.current;
+    publish({ ...current, grid: paintStroke(current.grid, start, end, alive) });
+    setCursor(end);
+  };
+
+  const pointerDown = event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    event.preventDefault();
+    viewportRef.current.focus({ preventScroll: true });
+    event.currentTarget.setPointerCapture(event.pointerId);
+    if (mode === 'pan') {
+      gestureRef.current = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, left: viewportRef.current.scrollLeft, top: viewportRef.current.scrollTop };
+      return;
+    }
+    const cell = cellAt(event);
+    setRunning(false);
+    const alive = cell ? strokeValue(cell) : null;
+    gestureRef.current = { pointerId: event.pointerId, cell, alive };
+    paint(cell, cell, alive);
+  };
+
+  const pointerMove = event => {
+    const gesture = gestureRef.current;
+    if (!gesture || gesture.pointerId !== event.pointerId) return;
+    if (mode === 'pan') {
+      viewportRef.current.scrollLeft = gesture.left + gesture.x - event.clientX;
+      viewportRef.current.scrollTop = gesture.top + gesture.y - event.clientY;
+      return;
+    }
+    const cell = cellAt(event);
+    if (cell && gesture.alive === null) gesture.alive = strokeValue(cell);
+    paint(gesture.cell, cell, gesture.alive);
+    gesture.cell = cell;
+  };
+
+  const keyDown = event => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      if (!event.repeat && mode !== 'pan') { setRunning(false); paint(cursor, cursor, strokeValue(cursor)); }
+      return;
+    }
+    const directions = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
+    const direction = directions[event.key];
+    if (!direction) return;
+    event.preventDefault();
+    if (mode === 'pan') {
+      viewportRef.current.scrollBy(direction[1] * 40, direction[0] * 40);
+      return;
+    }
+    const next = { row: Math.max(0, Math.min(rows - 1, cursor.row + direction[0])), column: Math.max(0, Math.min(cols - 1, cursor.column + direction[1])) };
+    setCursor(next);
+    const svgBox = svgRef.current.getBoundingClientRect();
+    const viewBox = viewportRef.current.getBoundingClientRect();
+    const left = svgBox.left + next.column * cellSize;
+    const top = svgBox.top + next.row * cellSize;
+    if (left < viewBox.left) viewportRef.current.scrollLeft -= viewBox.left - left;
+    if (left + cellSize > viewBox.right) viewportRef.current.scrollLeft += left + cellSize - viewBox.right;
+    if (top < viewBox.top) viewportRef.current.scrollTop -= viewBox.top - top;
+    if (top + cellSize > viewBox.bottom) viewportRef.current.scrollTop += top + cellSize - viewBox.bottom;
+  };
+
+  const path = grid.flatMap((row, rowIndex) => row.flatMap((alive, columnIndex) => alive
+    ? [`M${columnIndex * 20},${rowIndex * 20}h20v20h-20Z`] : [])).join('');
 
   return (
-    <div className="conway-container">
-      {error && <div className="conway-errorMessage">{error}</div>}
-      <div className="conway-buttonContainer">
-        <input
-          type="number"
-          value={rows}
-          onChange={handleSizeChange}
-          min="1"
-          max="199"
-          className="conway-input"
-          placeholder="Enter a number (1-199)"
-        />
-        <button
-          onClick={() => setRunning(true)}
-          className={`conway-button ${running ? 'conway-depressed' : ''}`}
-        >
-          Start
-        </button>
-        <div
-          className={`conway-stopButton ${!running ? 'conway-depressed' : ''}`}
-          onClick={() => setRunning(false)}
-        >
-          STOP
+    <section className="conway-container" ref={pageRef} aria-label="Conway's Game of Life">
+      <div className="conway-status">
+        <h1>Conway</h1>
+        <div className="conway-metrics">
+          <span>Generation <strong data-testid="conway-generation">{simulation.generation}</strong></span>
+          <span>Living <strong data-testid="conway-living">{living}</strong></span>
+          <span className="conway-run-state">{running ? 'Running' : 'Paused'}</span>
         </div>
-        <button
-          onClick={handleClearGrid}
-          className="conway-button"
-        >
-          Clear Grid
-        </button>
-        <select
-          onChange={handlePatternChange}
-          className="conway-input conway-pattern-select"
-          defaultValue="pattern-e"
-        >
-          <option value="pattern-e" style={{ fontSize: '24px' }}>&#x03B5;</option>
-          <option value="beacon">Beacon</option>
-          <option value="pulsar">Pulsar</option>
-          <option value="face">Face</option>
-          <option value="penta-decathlon">Penta-decathlon</option>
-          <option value="nova">Nova</option>
-          <option value="gosper">Gosper Glider Gun</option>
-          <option value="ants">Ants</option>
-        </select>
       </div>
-      <div
-        className="conway-grid"
-        style={{ gridTemplateColumns: `repeat(${cols}, ${cellSize}px)` }}
-        onMouseUp={handleMouseUp}
-      >
-        {grid.map((row, rowIndex) =>
-          row.map((cell, colIndex) => (
-            <div
-              key={`${rowIndex}-${colIndex}`}
-              className={`conway-cell ${cell ? 'conway-alive' : ''}`}
-              style={{ width: cellSize, height: cellSize, border: cell ? `${borderSize}px solid black` : '1px solid #ccc' }}
-              onMouseDown={() => handleMouseDown(rowIndex, colIndex)}
-              onMouseEnter={() => handleMouseEnter(rowIndex, colIndex)}
-            />
-          ))
-        )}
+
+      <div className={`conway-viewport conway-mode-${mode}`} ref={viewportRef} tabIndex={0} role="grid" aria-label="Life grid" aria-rowcount={rows} aria-colcount={cols} aria-activedescendant="conway-active-cell"
+        onKeyDown={keyDown} onPointerDown={pointerDown} onPointerMove={pointerMove}
+        onPointerUp={() => { gestureRef.current = null; }} onPointerCancel={() => { gestureRef.current = null; }} onLostPointerCapture={() => { gestureRef.current = null; }}>
+        <div className="conway-scroll-space" style={{ width: zoom === 1 ? '100%' : Math.max(viewport.width, boardWidth + 16), height: zoom === 1 ? '100%' : Math.max(viewport.height, boardHeight + 16) }}>
+          <svg ref={svgRef} className="conway-scene" width={boardWidth} height={boardHeight} viewBox={`0 0 ${cols * 20} ${rows * 20}`} aria-hidden="true">
+            <path className="conway-living-cells" d={path} strokeWidth={borderSize} vectorEffect="non-scaling-stroke" />
+            <rect className="conway-cell-cursor" x={cursor.column * 20 + 1} y={cursor.row * 20 + 1} width="18" height="18" vectorEffect="non-scaling-stroke" />
+          </svg>
+        </div>
+        <div className="sr-only" role="row" aria-rowindex={cursor.row + 1}><span id="conway-active-cell" role="gridcell" aria-colindex={cursor.column + 1} aria-selected="true">Row {cursor.row + 1}, column {cursor.column + 1}: {grid[cursor.row]?.[cursor.column] ? 'alive' : 'dead'}</span></div>
       </div>
-    </div>
+
+      <div className="conway-bottom-bar">
+        {error && <div className="conway-errorMessage" id="conway-size-error" role="alert">{error}</div>}
+        <div className="conway-toolbar">
+          <div className="conway-controls" role="group" aria-label="Simulation controls">
+            <button type="button" title={running ? 'Pause (Space)' : 'Run (Space)'} aria-label={running ? 'Pause simulation' : 'Run simulation'} aria-pressed={running} onClick={() => { setRunning(current => !current); viewportRef.current.focus({ preventScroll: true }); }}>{running ? <Pause /> : <Play />}</button>
+            <button type="button" title="Advance one generation" aria-label="Step one generation" onClick={step}><StepForward /></button>
+            <button type="button" title="Reset to loaded initial pattern" aria-label="Reset pattern" onClick={reset}><RotateCcw /></button>
+            <button type="button" title="Clear grid" aria-label="Clear grid" onClick={clear}><Trash2 /></button>
+          </div>
+          <div className="conway-modes" role="group" aria-label="Editing mode">
+            <button type="button" title="Toggle cells (click or Enter); drag to draw or erase" aria-label="Toggle cells" aria-pressed={mode === 'draw'} onClick={() => { gestureRef.current = null; setMode('draw'); }}><Pencil /></button>
+            <button type="button" title="Erase cells (Enter at selected cell)" aria-label="Erase cells" aria-pressed={mode === 'erase'} onClick={() => { gestureRef.current = null; setMode('erase'); }}><Eraser /></button>
+            <button type="button" title="Pan grid (drag or arrow keys)" aria-label="Pan grid" aria-pressed={mode === 'pan'} onClick={() => { gestureRef.current = null; setMode('pan'); }}><Hand /></button>
+          </div>
+          <div className="conway-controls conway-zoom" role="group" aria-label="View controls">
+            <button type="button" title="Zoom out" aria-label="Zoom out" disabled={zoom <= 1} onClick={() => changeZoom(1 / 1.5)}><ZoomOut /></button>
+            <output aria-label="Zoom">{Math.round(zoom * 100)}%</output>
+            <button type="button" title="Zoom in" aria-label="Zoom in" disabled={zoom >= 32} onClick={() => changeZoom(1.5)}><ZoomIn /></button>
+            <button type="button" title="Fit entire grid" aria-label="Fit grid" onClick={fitView}><Maximize /></button>
+          </div>
+        </div>
+        <div className="conway-settings">
+          <label htmlFor="conway-pattern">Pattern<select id="conway-pattern" value={pattern} onChange={event => { loadGrid(PATTERNS[event.target.value].create(), event.target.value); viewportRef.current.focus({ preventScroll: true }); }}>
+            {pattern === 'custom' && <option value="custom" disabled>Custom</option>}
+            {Object.entries(PATTERNS).map(([name, preset]) => <option value={name} key={name}>{preset.label}</option>)}
+          </select></label>
+          <label htmlFor="conway-size">Grid size<input id="conway-size" type="number" min="1" max="199" step="1" value={sizeInput} aria-invalid={Boolean(error)} aria-describedby={error ? 'conway-size-error' : undefined} onChange={event => setSizeInput(event.target.value)} onBlur={commitSize} onKeyDown={event => { if (event.key === 'Enter') event.currentTarget.blur(); }} /></label>
+          <label htmlFor="conway-speed">Speed<input id="conway-speed" type="range" min="50" max="500" value={speed} onChange={event => setSpeed(Number(event.target.value))} /></label>
+        </div>
+      </div>
+    </section>
   );
 };
 

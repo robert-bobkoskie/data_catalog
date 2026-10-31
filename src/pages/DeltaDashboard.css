@@ -1,95 +1,219 @@
 /* DeltaDashboard.css */
 
-.delta-dashboard-header {
-  width: 100%;
-  padding: 1rem;
-  background-color: white; /* Ensure header background color is white */
-  cursor: default; /* Standard cursor for the header */
-  z-index: 100; /* Ensure the header is on top */
-  position: relative; /* Ensure it affects the stacking context */
-}
-
-.delta-dashboard-data-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 20px;
-}
-
-.delta-dashboard-data-table th,
-.delta-dashboard-data-table td {
-  border: 1px solid #ddd;
-  padding: 8px;
-  text-align: left;
-}
-
-.delta-dashboard-data-table th {
-  background-color: #f2f2f2;
-}
-
-.delta-dashboard-table-container {
-  overflow-y: auto;
-  overflow-x: auto;
-  margin-top: 20px;
-  border: 1px solid #ddd;
-  padding-bottom: 20px;
-}
-
 .delta-dashboard-page-container {
-  padding-bottom: 50px;
-  overflow: auto;
-  height: 100vh; /* Ensure the container takes the full height of the viewport */
+  --delta-added: #1565c0;
+  --delta-deleted: #bd302b;
+  --delta-modified: #20763b;
+  --delta-ink: #303b40;
+  --delta-plot-bg: #f5f8f8;
+  --delta-selection: #6a7d85;
+  background: var(--color-bg-white);
+  color: var(--color-text-primary);
+  padding: var(--space-md);
+  width: 100%;
+  min-width: 0;
+  min-height: calc(100vh - var(--header-height));
   display: flex;
   flex-direction: column;
 }
 
-.delta-dashboard-plot-container {
+.delta-dashboard-header {
   width: 100%;
-  overflow: auto;
-  position: relative; /* Ensure the container is positioned relatively */
+  padding: 0 0 12px;
+  background-color: var(--color-bg-white);
+  position: relative;
 }
 
-.delta-dashboard-difference-section {
-  margin-bottom: 50px; /* Add space under the differences table */
-}
+.delta-dashboard-header h1 { margin: 0; font-size: 1.25rem; line-height: 1.4; letter-spacing: 0; }
 
 .delta-dashboard-content-wrapper {
-  flex: 1; /* This ensures the wrapper takes available space */
-  overflow: auto; /* Allow scrolling */
+  flex: 1;
+  min-width: 0;
+}
+
+.delta-dashboard-plot-container {
+  width: 100%;
+  overflow-x: auto;
+  position: relative;
+}
+
+.delta-chart-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 4px 0 10px; }
+.delta-chart-heading h2 { margin: 0; font-size: 0.875rem; font-weight: 600; }
+.delta-chart-legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 0.8125rem; }
+.delta-chart-legend > span { display: inline-flex; align-items: center; gap: 6px; }
+.delta-line-key { display: inline-block; vertical-align: middle; width: 22px; border-top: 2px solid; margin-right: 4px; }
+.delta-added { border-color: var(--delta-added); }
+.delta-deleted { border-color: var(--delta-deleted); border-top-style: dashed; }
+.delta-modified { border-color: var(--delta-modified); border-top-style: dotted; }
+.delta-dashboard-plot-container .rv-xy-plot__axis__tick__text, .delta-dashboard-plot-container .rv-xy-plot__axis__title text { fill: var(--delta-ink); font-size: 11px; }
+.delta-dashboard-plot-container .rv-xy-plot__axis__line { stroke: #89999c; }
+.delta-dashboard-plot-container .rv-xy-plot__grid-lines__line { stroke: #d7e0e2; }
+
+.delta-dashboard-table-container {
+  overflow-x: auto;
+  overflow-y: auto;
+  max-height: 440px;
+  margin-top: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius);
+  -webkit-overflow-scrolling: touch;
+}
+
+.delta-dashboard-data-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.delta-dashboard-data-table th,
+.delta-dashboard-data-table td {
+  border: 0;
+  border-right: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  padding: 8px;
+  text-align: left;
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: var(--color-bg-white);
+}
+
+.delta-dashboard-data-table th {
+  background-color: var(--color-bg-light);
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.delta-dashboard-data-table th button { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; border: 0; padding: 4px 0; background: transparent; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+.delta-dashboard-data-table th button svg { flex: 0 0 auto; }
+.delta-dashboard-data-table tbody tr:nth-child(even) td { background: #f5f8f8; }
+.delta-dashboard-data-table tbody tr:hover td { background: #e7f2f3; }
+.delta-dashboard-data-table .delta-pin-time { position: sticky; left: 0; z-index: 2; }
+.delta-dashboard-data-table .delta-pin-account { position: sticky; left: 228px; z-index: 2; border-right: 2px solid #89999c; }
+.delta-dashboard-data-table th.delta-pin-time, .delta-dashboard-data-table th.delta-pin-account { z-index: 3; }
+.delta-dashboard-data-table .delta-difference-cell { white-space: normal; overflow-wrap: anywhere; line-height: 1.45; }
+.delta-table-toolbar { position: relative; z-index: 4; display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; padding: 10px 0; }
+.delta-table-search { display: flex; align-items: center; gap: 8px; width: 290px; max-width: 100%; min-height: 36px; border: 1px solid #89999c; border-radius: 4px; padding: 0 8px; }
+.delta-table-search input { width: 100%; min-width: 0; border: 0; padding: 8px 0; background: transparent; color: inherit; font: inherit; font-size: 0.875rem; }
+.delta-table-result-count { font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+.delta-column-menu { position: relative; margin-left: auto; font-size: 0.875rem; }
+.delta-column-menu summary { display: flex; align-items: center; gap: 6px; cursor: pointer; min-height: 36px; padding: 6px 10px; border: 1px solid #89999c; border-radius: 4px; list-style: none; }
+.delta-column-menu summary::-webkit-details-marker { display: none; }
+.delta-column-options { position: absolute; right: 0; top: calc(100% + 4px); width: 256px; max-width: calc(100vw - 32px); max-height: 320px; overflow: auto; padding: 8px; border: 1px solid #89999c; border-radius: 4px; background: var(--color-bg-white); box-shadow: 0 4px 12px #0002; }
+.delta-column-options label { display: flex; align-items: center; gap: 8px; min-height: 32px; font-size: 0.75rem; }
+.delta-column-actions { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--color-border); padding-bottom: 8px; margin-bottom: 4px; }
+.delta-column-actions button, .delta-page-buttons button { border: 1px solid #89999c; background: var(--color-bg-white); color: inherit; border-radius: 4px; min-height: 32px; cursor: pointer; }
+.delta-table-pagination { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 20px; padding: 10px 0; font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+.delta-table-pagination label { display: flex; align-items: center; gap: 8px; }
+.delta-table-pagination select { padding: 6px; border: 1px solid #89999c; border-radius: 4px; background: var(--color-bg-white); color: inherit; font: inherit; }
+.delta-page-buttons { display: flex; gap: 6px; margin-left: auto; }
+.delta-page-buttons button { display: grid; place-items: center; width: 34px; }
+.delta-page-buttons button:disabled { opacity: 0.4; cursor: default; }
+.delta-empty { padding: 12px; font-size: 0.875rem; }
+
+.delta-dashboard-difference-section {
+  margin-bottom: var(--space-2xl);
 }
 
 .delta-dashboard-aggregated-counts {
-  margin-top: 20px;
-  padding-left: 20px; /* Add some left padding to indent */
-  font-size: 1.2em; /* Increase font size slightly */
-  font-weight: bold; /* Make the text bold */
-  color: #333; /* Change text color */
+  margin-top: var(--space-lg);
+  padding-left: var(--space-lg);
+  font-size: var(--font-size-lg);
+  font-weight: bold;
+  color: var(--color-text-primary);
 }
 
 .delta-dashboard-aggregated-counts p {
-  margin: 5px 0; /* Add some margin to each paragraph */
+  margin: var(--space-xs) 0;
 }
 
 .delta-dashboard-hint-container {
-  background: white;
-  padding: 10px;
-  border-radius: 5px;
-  box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
-  font-weight: bold; /* Make the font bold */
-  position: absolute; /* Position the hint container absolutely */
-  top: 10px; /* Position it 10px from the top */
-  left: auto; /* Reset left to auto */
-  right: 10px; /* Position it 10px from the right */
-  z-index: 10; /* Ensure it is on top of other elements */
-  cursor: move; /* Change cursor to indicate draggable */
+  background: var(--color-bg-white);
+  padding: var(--space-sm);
+  border-radius: var(--border-radius);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  font-weight: bold;
+  position: absolute;
+  top: var(--space-sm);
+  right: var(--space-sm);
+  z-index: 10;
+  cursor: move;
+  max-width: 90%;
 }
 
 .delta-dashboard-legend-key {
   display: inline-block;
   width: 12px;
   height: 12px;
-  margin-right: 5px;
+  margin-right: var(--space-xs);
+}
+
+.delta-dashboard-crosshair-tooltip {
+  background: var(--color-bg-white);
+  color: var(--color-text-primary);
+  border: 1px solid #89999c;
+  padding: var(--space-sm);
+  border-radius: var(--border-radius);
+  font-size: var(--font-size-sm);
+  width: var(--delta-tooltip-width);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+.delta-dashboard-crosshair-tooltip p {
+  margin: 2px 0;
 }
 
 .delta-dashboard-aggregated-info {
-  margin: 20px 0;
+  margin: var(--space-lg) 0;
+}
+
+.delta-dashboard-selection { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 20px; padding: 12px 0; border-bottom: 1px solid var(--color-border); font-size: 0.875rem; }
+.delta-dashboard-selection-label { flex: 1 1 300px; overflow-wrap: anywhere; }
+.delta-dashboard-selection-counts { display: flex; flex-wrap: wrap; gap: 16px; font-variant-numeric: tabular-nums; }
+.delta-dashboard-clear { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 6px 10px; border: 1px solid var(--color-border); border-radius: 4px; background: var(--color-bg-white); color: inherit; cursor: pointer; }
+.delta-dashboard-clear:disabled { opacity: 0.5; cursor: default; }
+.delta-dashboard-tabs { display: flex; gap: 20px; border-bottom: 1px solid var(--color-border); }
+.delta-dashboard-tabs button { border: 0; border-bottom: 3px solid transparent; background: transparent; color: inherit; padding: 12px 2px; font: inherit; font-size: 0.875rem; cursor: pointer; }
+.delta-dashboard-tabs button[aria-selected="true"] { border-bottom-color: #007a86; font-weight: bold; }
+.delta-dashboard-tabs button span { margin-left: 6px; font-variant-numeric: tabular-nums; }
+@media (forced-colors: active) {
+  .delta-dashboard-page-container { --delta-plot-bg: Canvas; --delta-ink: CanvasText; --delta-selection: Highlight; --delta-added: #70beff; --delta-deleted: #ff9999; --delta-modified: #9ce0ac; }
+  .delta-dashboard-plot-container .rv-xy-plot__axis__line { stroke: CanvasText; }
+  .delta-dashboard-plot-container .rv-xy-plot__grid-lines__line { stroke: GrayText; opacity: 0.25; }
+  .delta-added-series, .delta-deleted-series, .delta-modified-series, .delta-line-key { forced-color-adjust: none; }
+  .delta-range-selection { forced-color-adjust: none; }
+  .delta-dashboard-tabs button[aria-selected="true"] { border-bottom-color: Highlight; }
+  .delta-dashboard-data-table tbody tr:nth-child(even) td, .delta-dashboard-data-table tbody tr:hover td { background: Canvas; }
+  .delta-dashboard-data-table th { background: Canvas; border-bottom: 2px solid CanvasText; }
+}
+
+@media (max-width: 600px) {
+  .delta-dashboard-page-container { padding: 12px; }
+  .delta-dashboard-data-table td.delta-pin-time, .delta-dashboard-data-table td.delta-pin-account { position: static; }
+  .delta-dashboard-data-table th.delta-pin-time, .delta-dashboard-data-table th.delta-pin-account { left: auto; z-index: 1; }
+  .delta-table-search { width: 100%; }
+  .delta-table-result-count { flex: 1; }
+  .delta-table-pagination { gap: 8px; }
+  .delta-dashboard-selection-counts { gap: 12px; }
+  .delta-dashboard-clear { margin-left: auto; }
+}
+
+@media (max-width: 768px) {
+  .delta-dashboard-data-table th,
+  .delta-dashboard-data-table td {
+    padding: var(--space-xs);
+    font-size: 0.75rem;
+  }
+
+  .delta-dashboard-hint-container {
+    position: relative;
+    top: 0;
+    right: 0;
+    margin-bottom: var(--space-md);
+  }
 }
