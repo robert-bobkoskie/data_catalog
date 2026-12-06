@@ -72,11 +72,32 @@ test('a shot-destroyed rock cannot also damage the ship in the same frame', () =
   expect(tick(game).over).toBe(false);
 });
 
-test('ship movement uses rectangular arena bounds and shots follow its heading', () => {
+test.each([
+  ['right', 999, 300, 0, -bounds.width, 0],
+  ['left', 1, 300, 180, bounds.width, 0],
+  ['bottom', 500, 599, 60, 0, -bounds.height],
+  ['top', 500, 1, -60, 0, bounds.height],
+  ['corner', 999, 1, -45, -bounds.width, bounds.height],
+])('ship preserves its trajectory across the %s boundary', (_edge, x, y, angle, offsetX, offsetY) => {
+  const game = running();
+  game.ship = { x, y, angle };
+  const fly = state => advanceGame(state, { up: true }, bounds, 1 / 30, settings);
+  const radians = angle * Math.PI / 180;
+  const stepX = Math.cos(radians) * 220 / 30;
+  const stepY = Math.sin(radians) * 220 / 30;
+  const crossed = fly(game);
+  const continued = fly(crossed);
+  expect(crossed.ship.angle).toBe(angle);
+  expect(crossed.ship.x).toBeCloseTo(x + stepX + offsetX, 9);
+  expect(crossed.ship.y).toBeCloseTo(y + stepY + offsetY, 9);
+  expect(continued.ship.x - crossed.ship.x).toBeCloseTo(stepX, 9);
+  expect(continued.ship.y - crossed.ship.y).toBeCloseTo(stepY, 9);
+});
+
+test('shots follow the ship heading', () => {
   const game = running();
   game.ship = { x: 980, y: 300, angle: 0 };
   const next = advanceGame(game, { up: true }, bounds, 1 / 30, settings);
-  expect(next.ship.x).toBe(982);
   const shot = fireShot(next).bullets[0];
   expect(shot.vx).toBe(480);
   expect(shot.vy).toBe(0);

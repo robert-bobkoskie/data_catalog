@@ -4,6 +4,8 @@ const radii = [12, 24, 42];
 const points = [100, 50, 20];
 let nextId = 0;
 
+const wrapPosition = (position, span) => position - Math.floor(position / span) * span;
+
 const overlaps = (first, second) => SAT.testCircleCircle(
   new SAT.Circle(new SAT.Vector(first.x, first.y), first.radius),
   new SAT.Circle(new SAT.Vector(second.x, second.y), second.radius)
@@ -95,8 +97,8 @@ export const advanceGame = (previous, controls, bounds, seconds, settings, rando
   const radians = angle * Math.PI / 180;
   game.ship = {
     angle,
-    x: Math.max(18, Math.min(bounds.width - 18, game.ship.x + (controls.up ? Math.cos(radians) * 220 * delta : 0))),
-    y: Math.max(18, Math.min(bounds.height - 18, game.ship.y + (controls.up ? Math.sin(radians) * 220 * delta : 0))),
+    x: wrapPosition(game.ship.x + (controls.up ? Math.cos(radians) * 220 * delta : 0), bounds.width),
+    y: wrapPosition(game.ship.y + (controls.up ? Math.sin(radians) * 220 * delta : 0), bounds.height),
   };
   if (controls.fire) game = fireShot(game);
   game.bursts = game.bursts.map(burst => ({ ...burst, life: burst.life - delta })).filter(burst => burst.life > 0);

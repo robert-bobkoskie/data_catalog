@@ -1,0 +1,198 @@
+.dejarik-page {
+  --dejarik-surface: #121719;
+  --dejarik-line: #3a4548;
+  --dejarik-mint: #65f6b4;
+  --dejarik-shield: #6bdbff;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  width: 100%;
+  height: calc(100dvh - var(--header-height));
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  color: #eef4f3;
+  background: var(--dejarik-surface);
+  letter-spacing: 0;
+}
+
+.dejarik-status {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--dejarik-line);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+.dejarik-status h1 {
+  font-size: 1.125rem;
+  line-height: 1.3;
+  margin: 0 auto 0 0;
+  color: var(--dejarik-mint);
+}
+.dejarik-score strong { display: inline-block; min-width: 4ch; }
+.dejarik-shield-status { display: flex; align-items: center; gap: 6px; }
+.dejarik-shield-status.is-active { color: var(--dejarik-shield); }
+.dejarik-shield-state { display: inline-block; min-width: 5ch; }
+
+.dejarik-matrix {
+  position: relative;
+  width: 100%;
+  min-height: 0;
+  overflow: hidden;
+  background-color: #080d10;
+  background-image:
+    radial-gradient(1px 1px at 23px 31px, #748186 90%, transparent),
+    radial-gradient(1px 1px at 89px 83px, #38484d 90%, transparent),
+    radial-gradient(1px 1px at 155px 43px, #52686d 90%, transparent);
+  background-size: 193px 137px, 281px 211px, 349px 257px;
+  forced-color-adjust: none;
+  outline-offset: -3px;
+}
+.dejarik-ship { position: absolute; width: 0; height: 0; z-index: 2; }
+.dejarik-triangle {
+  position: absolute;
+  left: -16px;
+  top: -12px;
+  width: 32px;
+  height: 24px;
+  background: var(--dejarik-mint);
+  clip-path: polygon(0 0, 100% 50%, 0 100%, 22% 50%);
+}
+.dejarik-shield {
+  position: absolute;
+  left: -25px;
+  top: -25px;
+  width: 50px;
+  height: 50px;
+  border: 2px solid var(--dejarik-shield);
+  border-radius: 50%;
+  box-shadow: 0 0 12px #6bdbff66, inset 0 0 8px #6bdbff33;
+}
+.dejarik-shield-count {
+  position: absolute;
+  top: -43px;
+  left: -8px;
+  width: 16px;
+  text-align: center;
+  color: var(--dejarik-shield);
+  font-size: 12px;
+  font-weight: bold;
+}
+.dejarik-projectile {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: #e5fff2;
+  box-shadow: 0 0 6px var(--dejarik-mint);
+}
+.dejarik-asteroid { position: absolute; filter: drop-shadow(0 0 2px #cdd7db66); }
+.dejarik-rock {
+  width: 100%;
+  height: 100%;
+  background:
+    radial-gradient(ellipse at 32% 35%, #353c40 0 12%, #808c91 13% 17%, transparent 18%),
+    radial-gradient(ellipse at 67% 63%, #424b4f 0 16%, #a1aeb3 17% 20%, transparent 21%),
+    linear-gradient(135deg, #c0cbd0, #727f85 47%, #3b464c);
+}
+.dejarik-asteroid-1 { filter: drop-shadow(0 0 2px #edc96d88); }
+.dejarik-asteroid-0 { filter: drop-shadow(0 0 3px #f3907188); }
+.dejarik-glow {
+  position: absolute;
+  border: 2px solid #f4d28d;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: dejarik-breakup 0.45s ease-out forwards;
+}
+@keyframes dejarik-breakup {
+  from { transform: translate(-50%, -50%) scale(0.5); opacity: 1; box-shadow: 0 0 16px #f4d28d; }
+  to { transform: translate(-50%, -50%) scale(1.7); opacity: 0; box-shadow: none; }
+}
+.dejarik-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  background: #080d1066;
+  z-index: 5;
+}
+.dejarik-overlay h2 { margin: 0; color: #ff917a; font-size: 2rem; }
+.dejarik-overlay-score { font-size: 1.125rem; }
+.dejarik-start-button {
+  border: 1px solid var(--dejarik-mint);
+  border-radius: 4px;
+  padding: 10px 24px;
+  background: #152b25;
+  color: var(--dejarik-mint);
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+.dejarik-start-button:hover { background: #254c3e; }
+.dejarik-bottom-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  padding: 10px 16px max(10px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--dejarik-line);
+}
+.dejarik-controls { display: flex; gap: 8px; }
+.dejarik-controls button,
+.dejarik-mute-btn {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid #607075;
+  border-radius: 4px;
+  color: #f0f7f5;
+  background: #293235;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+}
+.dejarik-controls svg, .dejarik-mute-btn svg { width: 21px; height: 21px; }
+.dejarik-controls button:hover:not(:disabled), .dejarik-mute-btn:hover { background: #3d4c50; }
+.dejarik-controls button:active:not(:disabled) { background: #526669; }
+.dejarik-controls button:disabled { opacity: 0.4; cursor: default; }
+.dejarik-controls .dejarik-fire { color: #ffbea0; border-color: #b7765b; background: #452c27; }
+.dejarik-controls button[aria-pressed="true"] { color: var(--dejarik-shield); border-color: var(--dejarik-shield); }
+.dejarik-page button:focus-visible { outline: 2px solid var(--dejarik-mint); outline-offset: 2px; }
+.dejarik-settings { display: flex; align-items: center; justify-content: center; gap: 16px; }
+.dejarik-settings label { display: flex; flex-direction: column; gap: 4px; font-size: 0.75rem; color: #c1ccce; }
+.dejarik-settings input[type="range"] { width: 100px; height: 18px; margin: 0; cursor: pointer; accent-color: var(--dejarik-mint); }
+
+@media (max-width: 768px) {
+  .dejarik-bottom-bar { justify-content: center; padding: 8px; }
+  .dejarik-settings { gap: 12px; }
+  .dejarik-settings input[type="range"] { width: 80px; }
+}
+@media (max-width: 480px) {
+  .dejarik-status { gap: 6px 12px; padding: 8px; font-size: 0.75rem; }
+  .dejarik-status h1 { font-size: 1rem; }
+  .dejarik-settings { gap: 12px; }
+  .dejarik-settings input[type="range"] { width: 66px; }
+  .dejarik-settings label { font-size: 0.6875rem; }
+  .dejarik-controls { gap: 12px; }
+}
+@media (max-height: 500px) and (min-width: 600px) {
+  .dejarik-bottom-bar { flex-wrap: nowrap; gap: 8px; padding: 4px 8px; }
+  .dejarik-controls { gap: 4px; }
+  .dejarik-settings { gap: 8px; }
+  .dejarik-settings input[type="range"] { width: 66px; }
+  .dejarik-status { padding: 4px 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dejarik-glow { animation: none; opacity: 0.6; transform: translate(-50%, -50%); }
+}
